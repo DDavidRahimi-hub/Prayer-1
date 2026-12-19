@@ -1,0 +1,154 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "id": "guide-en",
+   "type": "ebook",
+   "title": "How the app works",
+   "lang": "en",
+   "tradition": "all",
+   "added": "2026-11-30",
+   "author": "Prayer Times",
+   "description": "A short guide to prayer times, the adhan, the qibla compass and the library.",
+   "src": "guide-en/book.json",
+   "chapters": 4,
+   "uiOnly": true
+  },
+  {
+   "id": "guide-ar",
+   "type": "ebook",
+   "title": "كيف يعمل التطبيق",
+   "lang": "ar",
+   "tradition": "all",
+   "added": "2026-11-30",
+   "author": "مواقيت الصلاة",
+   "description": "دليل قصير لمواقيت الصلاة والأذان وبوصلة القبلة والمكتبة.",
+   "src": "guide-ar/book.json",
+   "chapters": 4,
+   "uiOnly": true
+  },
+  {
+   "id": "guide-fa",
+   "type": "ebook",
+   "title": "راهنمای برنامه",
+   "lang": "fa",
+   "tradition": "all",
+   "added": "2026-11-30",
+   "author": "اوقات شرعی",
+   "description": "راهنمایی کوتاه دربارهٔ اوقات نماز، اذان، قطب‌نمای قبله و کتابخانه.",
+   "src": "guide-fa/book.json",
+   "chapters": 4,
+   "uiOnly": true
+  },
+  {
+   "id": "guide-zh",
+   "type": "ebook",
+   "title": "应用使用指南",
+   "lang": "zh",
+   "tradition": "all",
+   "added": "2026-11-30",
+   "author": "礼拜时间",
+   "description": "简要介绍礼拜时间、宣礼、朝向指南针和图书馆。",
+   "src": "guide-zh/book.json",
+   "chapters": 4,
+   "uiOnly": true
+  },
+  {
+   "id": "guide-hi",
+   "type": "ebook",
+   "title": "ऐप कैसे काम करता है",
+   "lang": "hi",
+   "tradition": "all",
+   "added": "2026-11-30",
+   "author": "नमाज़ का समय",
+   "description": "नमाज़ के समय, अज़ान, क़िबला कंपास और लाइब्रेरी की छोटी गाइड।",
+   "src": "guide-hi/book.json",
+   "chapters": 4,
+   "uiOnly": true
+  },
+  {
+   "id": "nahj-al-balagha-fa",
+   "type": "audio",
+   "title": "نهج‌البلاغه",
+   "lang": "fa",
+   "tradition": "all",
+   "added": "2026-11-30",
+   "subtitle": "ترجمهٔ فارسی",
+   "author": "سید رضی",
+   "description": {
+    "fa": "کتاب صوتی نهج‌البلاغه، ترجمهٔ فارسی، به روایت بهروز رضوی.\nنهج‌البلاغه گزیده‌ای از خطبه‌ها، نامه‌ها و سخنان کوتاه امام علی (ع) است که سید رضی آن را گردآوری کرده و دکتر سیدعلی موسوی گرمارودی به فارسی ترجمه کرده است.",
+    "en": "Audiobook in Persian (Farsi): Nahj al-Balagha in Persian translation, narrated by Behrouz Razavi.\nA collection of the sermons, letters and short sayings of Imam Ali, compiled by al-Sharif al-Radi and translated into Persian by Dr Seyed Ali Mousavi Garmaroudi.",
+    "ar": "كتاب صوتي باللغة الفارسية: نهج البلاغة بالترجمة الفارسية، بصوت بهروز رضوي.\nمجموعة من خطب الإمام علي (ع) ورسائله وكلماته القصار، جمعها الشريف الرضي، وترجمها إلى الفارسية الدكتور السيد علي موسوي گرمارودي.",
+    "zh": "波斯语有声书：《辞章之道》波斯语译本，由贝赫鲁兹·拉扎维朗读。\n本书收录伊玛目阿里的演讲、书信和箴言，由谢里夫·拉迪汇编，赛义德·阿里·穆萨维·加尔马鲁迪博士译为波斯语。",
+    "hi": "फ़ारसी भाषा में ऑडियोबुक: नहजुल बलाग़ा का फ़ारसी अनुवाद, बहरूज़ रज़वी की आवाज़ में।\nइमाम अली के ख़ुत्बों, पत्रों और छोटे कथनों का संग्रह, जिसे शरीफ़ रज़ी ने संकलित किया और डॉ. सैयद अली मूसवी गरमारूदी ने फ़ारसी में अनुवाद किया।"
+   },
+   "keywords": "Nahj al-Balagha, Nahjul Balagha, نهج البلاغة, Imam Ali, امام علی, Sharif Radi, Sayyid al-Radi, Garmaroudi, گرمارودی, Behrouz Razavi",
+   "chapters": [
+    {
+     "title": "فصل اول و دوم",
+     "src": "nahj-al-balagha-fa/001.mp4",
+     "duration": 1429.1,
+     "vol": 1
+    },
+    {
+     "title": "فصل سوم و چهارم",
+     "src": "nahj-al-balagha-fa/002.mp4",
+     "duration": 1377.3,
+     "vol": 1
+    },
+    {
+     "title": "فصل پنجم و ششم",
+     "src": "nahj-al-balagha-fa/003.mp4",
+     "duration": 1494.3,
+     "vol": 1
+    },
+    {
+     "title": "فصل هفتم و هشتم",
+     "src": "nahj-al-balagha-fa/004.mp4",
+     "duration": 1562.8,
+     "vol": 1
+    },
+    {
+     "title": "فصل نهم و دهم",
+     "src": "nahj-al-balagha-fa/005.mp4",
+     "duration": 1610.7,
+     "vol": 1
+    },
+    {
+     "title": "فصل یازدهم و دوازدهم",
+     "src": "nahj-al-balagha-fa/006.mp4",
+     "duration": 1559.3,
+     "vol": 1
+    },
+    {
+     "title": "فصل سیزدهم و چهاردهم",
+     "src": "nahj-al-balagha-fa/007.mp4",
+     "duration": 1642.1,
+     "vol": 1
+    },
+    {
+     "title": "فصل پانزدهم",
+     "src": "nahj-al-balagha-fa/008.mp4",
+     "duration": 749.2,
+     "vol": 1
+    }
+   ],
+   "cover": "nahj-al-balagha-fa/cover.jpg",
+   "coverRatio": 0.702,
+   "narrator": "بهروز رضوی",
+   "translator": "دکتر سیدعلی موسوی گرمارودی",
+   "format": {
+    "fa": "روایی",
+    "en": "Narrated reading",
+    "ar": "قراءة سردية",
+    "zh": "朗读",
+    "hi": "वाचन"
+   },
+   "volumes": 1,
+   "license": "",
+   "rightsHolder": "",
+   "source": ""
+  }
+ ],
+ "updated": "2026-12-06"
+}
