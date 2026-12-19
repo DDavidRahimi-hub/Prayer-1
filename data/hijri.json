@@ -1,0 +1,29 @@
+{
+ "updated": "2026-12-07",
+ "eventsChecked": "2026-12-07",
+ "note": "Islamic month starts as officially announced. saudi = Supreme Court of Saudi Arabia, iran = Office of the Supreme Leader. Each entry: [Hijri year-month, Gregorian date of day 1]. Add each new month when it is announced.",
+ "saudi": [
+  [
+   "1447-09",
+   "2026-02-18"
+  ],
+  [
+   "1447-10",
+   "2026-03-20"
+  ],
+  [
+   "1448-01",
+   "2026-06-16"
+  ]
+ ],
+ "iran": [
+  [
+   "1447-09",
+   "2026-02-19"
+  ],
+  [
+   "1447-10",
+   "2026-03-21"
+  ]
+ ]
+}
