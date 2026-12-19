@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c2a24">
+<meta name="description" content="Bönetider som räknas ut direkt på din mobil, utan internet.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bönetider">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Bönetider</title>
+<style>
+  :root {
+    --bg: #0c2a24;
+    --bg2: #123a32;
+    --card: rgba(255,255,255,0.06);
+    --line: rgba(255,255,255,0.10);
+    --text: #f3efe4;
+    --muted: #a9bcb4;
+    --gold: #e2b85c;
+    --gold-soft: rgba(226,184,92,0.16);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 70% at 50% 0%, #1d5245 0%, var(--bg) 55%, #081c18 100%) fixed;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 18px 18px 96px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .place { font-size: 1.05rem; font-weight: 600; }
+  .dates { color: var(--muted); font-size: 0.88rem; margin-top: 3px; line-height: 1.4; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .iconbtn {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    width: 42px; height: 42px; display: grid; place-items: center; flex: none;
+  }
+  .iconbtn svg { width: 20px; height: 20px; }
+
+  .hero { text-align: center; margin: 26px 0 20px; }
+  .hero .label { color: var(--muted); font-size: 0.9rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .hero .name { font-size: 1.7rem; font-weight: 600; margin-top: 6px; color: var(--gold); }
+  .hero .countdown { font-size: 3.1rem; font-weight: 300; font-variant-numeric: tabular-nums; margin-top: 2px; letter-spacing: 0.02em; }
+  .hero .at { color: var(--muted); font-size: 0.95rem; }
+
+  .daynav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 10px; }
+  .daynav .day { font-weight: 600; }
+  .daynav button { background: none; border: none; padding: 8px 10px; color: var(--muted); font-size: 1.3rem; }
+  .daynav .today { font-size: 0.8rem; color: var(--gold); padding: 4px 8px; }
+
+  .list { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: none; }
+  .row .n { display: flex; flex-direction: column; }
+  .row .n b { font-weight: 500; font-size: 1.05rem; }
+  .row .n small { color: var(--muted); font-size: 0.8rem; margin-top: 1px; }
+  .row .t { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .row.minor .n b, .row.minor .t { color: var(--muted); }
+  .row.next { background: var(--gold-soft); }
+  .row.next .n b, .row.next .t { color: var(--gold); font-weight: 600; }
+  .row.past .t { opacity: 0.55; }
+
+  .note { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 14px; line-height: 1.5; }
+
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(8,28,24,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); display: flex; justify-content: center; gap: 6px;
+  }
+  nav.tabs button {
+    flex: 1; max-width: 150px; background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.75rem; padding: 6px;
+    border-radius: 10px;
+  }
+  nav.tabs button svg { width: 22px; height: 22px; }
+  nav.tabs button.on { color: var(--gold); }
+
+  section.view { display: none; }
+  section.view.on { display: block; }
+
+  h2 { font-size: 1.25rem; font-weight: 600; margin: 8px 0 14px; }
+  .group { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px 16px; margin-bottom: 14px; }
+  .field { padding: 12px 0; border-top: 1px solid var(--line); }
+  .field:first-child { border-top: none; }
+  .field label, .field .lbl { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  select, input[type=number], input[type=text] {
+    width: 100%; font: inherit; color: var(--text); background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; appearance: none; -webkit-appearance: none;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+  select option { color: #111; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { width: 100%; background: var(--gold); color: #1d1606; border: none; border-radius: 12px; padding: 12px; font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .adj { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .adj div label { font-size: 0.75rem; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--gold); }
+  .small { font-size: 0.78rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+
+  .compass { position: relative; width: 260px; height: 260px; margin: 18px auto 10px; }
+  .dial { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--line);
+    background: radial-gradient(circle, rgba(255,255,255,0.05), rgba(255,255,255,0.01)); transition: transform 0.15s linear; }
+  .dial span { position: absolute; left: 50%; top: 50%; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .needle { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .needle svg { position: absolute; left: -22px; top: -118px; width: 44px; height: 118px; }
+  .qinfo { text-align: center; }
+  .qinfo .deg { font-size: 2.4rem; font-weight: 300; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #f3efe4; color: #10241f;
+    padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ TIDER ============ -->
+  <section class="view on" id="v-times">
+    <header>
+      <div>
+        <div class="place" id="place">–</div>
+        <div class="dates" id="dates"></div>
+      </div>
+      <button class="iconbtn" id="locBtn" aria-label="Använd min position">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+      </button>
+    </header>
+
+    <div class="hero">
+      <div class="label">Nästa bön</div>
+      <div class="name" id="nextName">–</div>
+      <div class="countdown" id="countdown">--:--:--</div>
+      <div class="at" id="nextAt"></div>
+    </div>
+
+    <div class="daynav">
+      <button id="prevDay" aria-label="Föregående dag">‹</button>
+      <div style="text-align:center">
+        <div class="day" id="dayLabel"></div>
+        <button class="today" id="todayBtn" hidden>Till idag</button>
+      </div>
+      <button id="nextDay" aria-label="Nästa dag">›</button>
+    </div>
+
+    <div class="list" id="list"></div>
+    <div class="note" id="methodNote"></div>
+  </section>
+
+  <!-- ============ QIBLA ============ -->
+  <section class="view" id="v-qibla">
+    <h2>Qibla</h2>
+    <div class="compass">
+      <div class="dial" id="dial">
+        <span style="transform:translate(-50%,-50%) translateY(-112px)">N</span>
+        <span style="transform:translate(-50%,-50%) translateX(112px)">Ö</span>
+        <span style="transform:translate(-50%,-50%) translateY(112px)">S</span>
+        <span style="transform:translate(-50%,-50%) translateX(-112px)">V</span>
+        <div class="needle" id="needle">
+          <svg viewBox="0 0 44 118"><path d="M22 0 L36 40 L22 32 L8 40 Z" fill="#e2b85c"/><rect x="20.5" y="34" width="3" height="84" rx="1.5" fill="#e2b85c" opacity=".5"/><rect x="13" y="2" width="18" height="18" rx="2" fill="#111" stroke="#e2b85c" stroke-width="1.5" transform="translate(0,-26)"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="qinfo">
+      <div class="deg" id="qDeg">–</div>
+      <div class="small" id="qText">från norr, medurs</div>
+      <div style="max-width:260px;margin:16px auto 0"><button class="btn ghost" id="compassBtn">Starta kompass</button></div>
+      <div class="small" id="compassNote" style="margin-top:10px">Kompassen använder telefonens sensor. Håll telefonen plant och borta från metall.</div>
+    </div>
+  </section>
+
+  <!-- ============ INSTÄLLNINGAR ============ -->
+  <section class="view" id="v-settings">
+    <h2>Inställningar</h2>
+
+    <div class="group">
+      <div class="field">
+        <label for="city">Plats</label>
+        <select id="city"></select>
+      </div>
+      <div class="field">
+        <button class="btn" id="gpsBtn">Använd min position (GPS)</button>
+        <div class="small">Platsen sparas på telefonen. Ingenting skickas någonstans.</div>
+      </div>
+      <div class="field">
+        <span class="lbl">Egen plats</span>
+        <input type="text" id="cname" placeholder="Namn, t.ex. Hemma">
+        <div class="two" style="margin-top:8px">
+          <input type="number" id="lat" step="0.0001" placeholder="Latitud" inputmode="decimal">
+          <input type="number" id="lng" step="0.0001" placeholder="Longitud" inputmode="decimal">
+        </div>
+        <button class="btn ghost" id="saveCustom" style="margin-top:8px">Spara egen plats</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="field">
+        <label for="method">Beräkningsmetod</label>
+        <select id="method"></select>
+      </div>
+      <div class="field">
+        <label for="asr">Asr</label>
+        <select id="asr">
+          <option value="1">Standard (Shafi'i, Maliki, Hanbali)</option>
+          <option value="2">Hanafi</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="hl">Nordliga breddgrader (sommarnätter)</label>
+        <select id="hl">
+          <option value="angle">Vinkelbaserad (rekommenderas)</option>
+          <option value="seventh">En sjundedel av natten</option>
+          <option value="midnight">Mitten av natten</option>
+        </select>
+        <div class="small">I Sverige går solen inte tillräckligt långt under horisonten på sommaren för att Fajr och Isha ska kunna räknas på vanligt sätt. Den här regeln bestämmer hur de räknas då.</div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="field">
+        <span class="lbl">Justera minuter (för att matcha din moské)</span>
+        <div class="adj" id="adj"></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="field toggle">
+        <div>
+          <div>Påminnelse vid bönetid</div>
+          <div class="small">Fungerar medan appen är öppen eller nyligen använd. För säkra påminnelser när telefonen är låst, se tipset nedan.</div>
+        </div>
+        <input type="checkbox" id="notify">
+      </div>
+    </div>
+
+    <div class="note">Tiderna räknas ut astronomiskt på telefonen och fungerar utan internet. Jämför gärna med din lokala moské första gången och justera minuterna vid behov.</div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button data-v="v-times" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    Tider
+  </button>
+  <button data-v="v-qibla">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/></svg>
+    Qibla
+  </button>
+  <button data-v="v-settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    Inställningar
+  </button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Astronomisk beräkning av bönetider (standardformler, samma som
+   används av de flesta böneappar). Allt räknas lokalt.
+   ===================================================================== */
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const dsin = d => Math.sin(d * D2R), dcos = d => Math.cos(d * D2R), dtan = d => Math.tan(d * D2R);
+const darcsin = x => Math.asin(x) * R2D, darccos = x => Math.acos(x) * R2D;
+const darctan2 = (y, x) => Math.atan2(y, x) * R2D, darccot = x => Math.atan(1 / x) * R2D;
+const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+const fixHour = h => fix(h, 24), fixAngle = a => fix(a, 360);
+const timeDiff = (a, b) => fixHour(b - a);
+
+const METHODS = {
+  MWL:     { name: 'Muslim World League',               fajr: 18,   isha: 17 },
+  ISNA:    { name: 'ISNA (Nordamerika)',                fajr: 15,   isha: 15 },
+  Egypt:   { name: 'Egyptisk myndighet',                fajr: 19.5, isha: 17.5 },
+  Makkah:  { name: 'Umm al-Qura, Mecka',                fajr: 18.5, ishaMin: 90 },
+  Karachi: { name: 'Universitetet i Karachi',           fajr: 18,   isha: 18 },
+  Turkey:  { name: 'Diyanet (Turkiet)',                 fajr: 18,   isha: 17 },
+  Tehran:  { name: 'Teheran (Geofysiska institutet)',   fajr: 17.7, isha: 14, maghrib: 4.5 },
+  Gulf:    { name: 'Gulfregionen',                      fajr: 19.5, ishaMin: 90 },
+};
+
+function julian(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+function sunPosition(jd) {
+  const D = jd - 2451545.0;
+  const g = fixAngle(357.529 + 0.98560028 * D);
+  const q = fixAngle(280.459 + 0.98564736 * D);
+  const L = fixAngle(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g));
+  const e = 23.439 - 0.00000036 * D;
+  const RA = darctan2(dcos(e) * dsin(L), dcos(L)) / 15;
+  return { decl: darcsin(dsin(e) * dsin(L)), eqt: q / 15 - fixHour(RA) };
+}
+
+/* Returnerar tider som Date-objekt för angivet lokalt datum (y,m,d). */
+function prayerTimes(y, m, d, lat, lng, s) {
+  const method = METHODS[s.method] || METHODS.MWL;
+  const jd = julian(y, m, d) - lng / (15 * 24);
+  const midDay = t => fixHour(12 - sunPosition(jd + t).eqt);
+  const sunAngleTime = (angle, t, ccw) => {
+    const decl = sunPosition(jd + t).decl, noon = midDay(t);
+    const T = darccos((-dsin(angle) - dsin(decl) * dsin(lat)) / (dcos(decl) * dcos(lat))) / 15;
+    return noon + (ccw ? -T : T);
+  };
+  const asrTime = (factor, t) => {
+    const decl = sunPosition(jd + t).decl;
+    return sunAngleTime(-darccot(factor + dtan(Math.abs(lat - decl))), t);
+  };
+  const riseSet = 0.833;
+
+  let t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, sunset: 18, maghrib: 18, isha: 18 };
+  for (let i = 0; i < 2; i++) {
+    const p = {}; for (const k in t) p[k] = t[k] / 24;
+    t = {
+      fajr:    sunAngleTime(method.fajr, p.fajr, true),
+      sunrise: sunAngleTime(riseSet, p.sunrise, true),
+      dhuhr:   midDay(p.dhuhr),
+      asr:     asrTime(Number(s.asr) || 1, p.asr),
+      sunset:  sunAngleTime(riseSet, p.sunset),
+      maghrib: method.maghrib ? sunAngleTime(method.maghrib, p.maghrib) : 0,
+      isha:    method.isha ? sunAngleTime(method.isha, p.isha) : 0,
+    };
+  }
+  // Midnattssol/polarnatt: solen går inte upp eller ner. Använd då tiderna för 65° (närmaste breddgrad där den gör det).
+  if ((isNaN(t.sunrise) || isNaN(t.sunset)) && Math.abs(lat) > 65) {
+    const r = prayerTimes(y, m, d, Math.sign(lat) * 65, lng, s);
+    r.polar = true; return r;
+  }
+  if (!method.maghrib) t.maghrib = t.sunset;
+  if (method.ishaMin) t.isha = t.maghrib + method.ishaMin / 60;
+
+  // Nordliga breddgrader: begränsa Fajr/Isha till en andel av natten
+  const night = timeDiff(t.sunset, t.sunrise);
+  const portion = angle => s.hl === 'midnight' ? night / 2 : s.hl === 'seventh' ? night / 7 : (angle / 60) * night;
+  const adjHL = (time, base, angle, ccw) => {
+    const p = portion(angle);
+    const diff = ccw ? timeDiff(time, base) : timeDiff(base, time);
+    return (isNaN(time) || diff > p) ? base + (ccw ? -p : p) : time;
+  };
+  t.fajr = adjHL(t.fajr, t.sunrise, method.fajr, true);
+  if (!method.ishaMin) t.isha = adjHL(t.isha, t.sunset, method.isha, false);
+  if (method.maghrib) t.maghrib = adjHL(t.maghrib, t.sunset, method.maghrib, false);
+
+  // Små säkerhetsmarginaler som många kalendrar använder
+  t.dhuhr += 1 / 60;
+
+  const base = Date.UTC(y, m - 1, d);
+  const out = {};
+  for (const k of ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+    const hrs = t[k] - lng / 15 + ((s.adj && s.adj[k]) || 0) / 60;
+    out[k] = isNaN(hrs) ? null : new Date(base + Math.round(hrs * 60) * 60000);
+  }
+  return out;
+}
+
+function qiblaBearing(lat, lng) {
+  const kLat = 21.4225, kLng = 39.8262;
+  const y = dsin(kLng - lng), x = dcos(lat) * dtan(kLat) - dsin(lat) * dcos(kLng - lng);
+  return fixAngle(darctan2(y, x));
+}
+
+/* ===================================================================== */
+const PRAYERS = [
+  { k: 'fajr',    sv: 'Fajr',        ar: 'الفجر' },
+  { k: 'sunrise', sv: 'Soluppgång',  ar: 'الشروق', minor: true },
+  { k: 'dhuhr',   sv: 'Dhuhr',       ar: 'الظهر' },
+  { k: 'asr',     sv: 'Asr',         ar: 'العصر' },
+  { k: 'maghrib', sv: 'Maghrib',     ar: 'المغرب' },
+  { k: 'isha',    sv: 'Isha',        ar: 'العشاء' },
+];
+const CITIES = [
+  ['Stockholm', 59.3293, 18.0686], ['Göteborg', 57.7089, 11.9746], ['Malmö', 55.6050, 13.0038],
+  ['Uppsala', 59.8586, 17.6389], ['Västerås', 59.6099, 16.5448], ['Örebro', 59.2753, 15.2134],
+  ['Linköping', 58.4108, 15.6214], ['Helsingborg', 56.0465, 12.6945], ['Jönköping', 57.7826, 14.1618],
+  ['Norrköping', 58.5877, 16.1924], ['Lund', 55.7047, 13.1910], ['Umeå', 63.8258, 20.2630],
+  ['Gävle', 60.6749, 17.1413], ['Borås', 57.7210, 12.9401], ['Södertälje', 59.1955, 17.6253],
+  ['Eskilstuna', 59.3666, 16.5077], ['Halmstad', 56.6745, 12.8578], ['Växjö', 56.8777, 14.8091],
+  ['Karlstad', 59.4022, 13.5115], ['Sundsvall', 62.3908, 17.3069], ['Luleå', 65.5848, 22.1547],
+  ['Trollhättan', 58.2837, 12.2886], ['Östersund', 63.1792, 14.6357], ['Kristianstad', 56.0294, 14.1567],
+  ['Kalmar', 56.6634, 16.3568], ['Skövde', 58.3912, 13.8451], ['Falun', 60.6065, 15.6355],
+  ['Karlskrona', 56.1612, 15.5869], ['Kiruna', 67.8558, 20.2253],
+];
+const DEFAULTS = { name: 'Stockholm', lat: 59.3293, lng: 18.0686, method: 'MWL', asr: '1', hl: 'angle',
+  adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }, notify: false };
+
+let S;
+try { S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('bonetider') || '{}')); }
+catch { S = Object.assign({}, DEFAULTS); }
+S.adj = Object.assign({}, DEFAULTS.adj, S.adj);
+const save = () => localStorage.setItem('bonetider', JSON.stringify(S));
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const hm = d => d ? d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }) : '–';
+let dayOffset = 0;
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+function timesFor(date) {
+  return prayerTimes(date.getFullYear(), date.getMonth() + 1, date.getDate(), S.lat, S.lng, S);
+}
+function dayDate(offset) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset); return d; }
+
+function hijri(date) {
+  try { return new Intl.DateTimeFormat('sv-SE-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(date); }
+  catch { return ''; }
+}
+
+function findNext(now) {
+  for (let o = 0; o <= 1; o++) {
+    const t = timesFor(dayDate(o));
+    for (const p of PRAYERS) {
+      if (p.minor) continue;
+      if (t[p.k] && t[p.k] > now) return { p, at: t[p.k] };
+    }
+  }
+  return null;
+}
+
+function render() {
+  const now = new Date();
+  const date = dayDate(dayOffset);
+  const t = timesFor(date);
+  const next = findNext(now);
+
+  $('place').textContent = S.name;
+  const today = dayDate(0);
+  $('dates').innerHTML = today.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }) +
+    '<br>' + hijri(today);
+  $('dayLabel').textContent = dayOffset === 0 ? 'Idag' : dayOffset === 1 ? 'Imorgon' : dayOffset === -1 ? 'Igår' :
+    date.toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('todayBtn').hidden = dayOffset === 0;
+
+  $('list').innerHTML = PRAYERS.map(p => {
+    const at = t[p.k];
+    const isNext = next && dayOffset === 0 && next.p.k === p.k && next.at.toDateString() === date.toDateString();
+    const past = at && at < now && !isNext;
+    return `<div class="row ${p.minor ? 'minor' : ''} ${isNext ? 'next' : ''} ${past ? 'past' : ''}">
+      <div class="n"><b>${p.sv}</b><small>${p.ar}</small></div><div class="t">${hm(at)}</div></div>`;
+  }).join('');
+
+  const m = METHODS[S.method] || METHODS.MWL;
+  $('methodNote').textContent = `${m.name} · Asr ${S.asr === '2' ? 'Hanafi' : 'standard'} · ${S.lat.toFixed(3)}, ${S.lng.toFixed(3)}`;
+  if (t.polar) $('methodNote').textContent += ' · Midnattssol/polarnatt: tiderna följer 65° N';
+  tick();
+}
+
+let lastNotified = localStorage.getItem('bonetider-notified') || '';
+function tick() {
+  const now = new Date();
+  const next = findNext(now);
+  if (!next) return;
+  const ms = next.at - now;
+  const h = Math.floor(ms / 3600000), mi = Math.floor(ms % 3600000 / 60000), se = Math.floor(ms % 60000 / 1000);
+  $('nextName').textContent = next.p.sv;
+  $('countdown').textContent = `${pad(h)}:${pad(mi)}:${pad(se)}`;
+  $('nextAt').textContent = `kl. ${hm(next.at)}`;
+  if (ms < 1000) setTimeout(render, 1200);
+  scheduleNotification(next);
+}
+
+/* Påminnelser */
+let notifyTimer = null, notifyFor = '';
+function scheduleNotification(next) {
+  if (!S.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const key = next.p.k + next.at.getTime();
+  if (notifyFor === key) return;
+  notifyFor = key;
+  clearTimeout(notifyTimer);
+  const ms = next.at - Date.now();
+  if (ms > 2147483000) return;
+  notifyTimer = setTimeout(() => showNotification(next, key), Math.max(0, ms));
+}
+async function showNotification(next, key) {
+  if (lastNotified === key) return;
+  lastNotified = key; localStorage.setItem('bonetider-notified', key);
+  const title = `Dags för ${next.p.sv}`, body = `${next.p.ar} · kl. ${hm(next.at)} · ${S.name}`;
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) reg.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bon', vibrate: [200, 100, 200] });
+    else new Notification(title, { body, icon: 'icons/icon-192.png' });
+  } catch { /* ignoreras */ }
+}
+
+/* Inställningar */
+function fillSettings() {
+  const cityOpts = CITIES.map(c => `<option value="${c[0]}">${c[0]}</option>`).join('');
+  const isCity = CITIES.some(c => c[0] === S.name && c[1] === S.lat);
+  $('city').innerHTML = (isCity ? '' : `<option value="__cur">${S.name} (egen)</option>`) + cityOpts;
+  $('city').value = isCity ? S.name : '__cur';
+  $('method').innerHTML = Object.entries(METHODS).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join('');
+  $('method').value = S.method; $('asr').value = S.asr; $('hl').value = S.hl;
+  $('notify').checked = S.notify && 'Notification' in window && Notification.permission === 'granted';
+  $('adj').innerHTML = PRAYERS.map(p =>
+    `<div><label for="adj-${p.k}">${p.sv}</label><input type="number" id="adj-${p.k}" data-k="${p.k}" value="${S.adj[p.k]}" step="1" inputmode="numeric"></div>`).join('');
+  $('adj').querySelectorAll('input').forEach(i => i.addEventListener('change', () => {
+    S.adj[i.dataset.k] = Math.max(-60, Math.min(60, parseInt(i.value, 10) || 0)); i.value = S.adj[i.dataset.k];
+    save(); render();
+  }));
+}
+
+function setLocation(name, lat, lng) {
+  S.name = name; S.lat = lat; S.lng = lng; save(); fillSettings(); render(); renderQibla();
+}
+
+function useGPS() {
+  if (!navigator.geolocation) return toast('Telefonen stöder inte platstjänster');
+  toast('Hämtar position…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: la, longitude: lo } = pos.coords;
+    // Namnge efter närmaste stad i listan om den ligger nära
+    let best = null, bd = Infinity;
+    for (const c of CITIES) { const dd = Math.hypot(c[1] - la, (c[2] - lo) * dcos(la)); if (dd < bd) { bd = dd; best = c; } }
+    const name = best && bd < 0.25 ? `${best[0]} (min position)` : 'Min position';
+    setLocation(name, +la.toFixed(4), +lo.toFixed(4));
+    toast('Position sparad');
+  }, err => toast(err.code === 1 ? 'Platsåtkomst nekades – välj stad i Inställningar' : 'Kunde inte hämta position'),
+  { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+}
+
+$('city').addEventListener('change', e => {
+  const c = CITIES.find(c => c[0] === e.target.value); if (c) setLocation(c[0], c[1], c[2]);
+});
+$('method').addEventListener('change', e => { S.method = e.target.value; save(); render(); });
+$('asr').addEventListener('change', e => { S.asr = e.target.value; save(); render(); });
+$('hl').addEventListener('change', e => { S.hl = e.target.value; save(); render(); });
+$('gpsBtn').addEventListener('click', useGPS);
+$('locBtn').addEventListener('click', useGPS);
+$('saveCustom').addEventListener('click', () => {
+  const la = parseFloat($('lat').value), lo = parseFloat($('lng').value);
+  if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) return toast('Ange giltig latitud och longitud');
+  setLocation($('cname').value.trim() || 'Egen plats', la, lo); toast('Plats sparad');
+});
+$('notify').addEventListener('change', async e => {
+  if (e.target.checked) {
+    if (!('Notification' in window)) { e.target.checked = false; return toast('Påminnelser stöds inte här. Installera appen först.'); }
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { e.target.checked = false; return toast('Påminnelser är inte tillåtna'); }
+    S.notify = true; notifyFor = ''; toast('Påminnelser på');
+  } else S.notify = false;
+  save(); tick();
+});
+$('prevDay').addEventListener('click', () => { dayOffset--; render(); });
+$('nextDay').addEventListener('click', () => { dayOffset++; render(); });
+$('todayBtn').addEventListener('click', () => { dayOffset = 0; render(); });
+
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section.view').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+  window.scrollTo(0, 0);
+}));
+
+/* Qibla */
+let heading = null;
+function renderQibla() {
+  const q = qiblaBearing(S.lat, S.lng);
+  $('qDeg').textContent = Math.round(q) + '°';
+  const rot = heading == null ? 0 : -heading;
+  $('dial').style.transform = `rotate(${rot}deg)`;
+  $('needle').style.transform = `rotate(${q}deg)`;
+  if (heading != null) {
+    const off = ((q - heading + 540) % 360) - 180;
+    $('qText').textContent = Math.abs(off) < 5 ? '✓ Du står mot Qibla' : `Vrid ${Math.round(Math.abs(off))}° ${off > 0 ? 'åt höger' : 'åt vänster'}`;
+  }
+}
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+  else if (e.absolute && e.alpha != null) h = 360 - e.alpha;
+  if (h == null) return;
+  const so = (screen.orientation && screen.orientation.angle) || 0;
+  heading = fixAngle(h + so);
+  renderQibla();
+}
+$('compassBtn').addEventListener('click', async () => {
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      if (await DeviceOrientationEvent.requestPermission() !== 'granted') return toast('Kompassen nekades');
+    }
+    if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOrient);
+    else window.addEventListener('deviceorientation', onOrient);
+    $('compassBtn').textContent = 'Kompassen är på';
+    setTimeout(() => { if (heading == null) $('compassNote').textContent = 'Ingen kompass hittades. Använd gradtalet: vinkeln från norr, medurs.'; }, 3000);
+  } catch { toast('Kompassen kunde inte startas'); }
+});
+
+/* Start */
+fillSettings();
+render();
+renderQibla();
+setInterval(tick, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { notifyFor = ''; render(); } });
+// Uppdatera vid midnatt
+(function midnight() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 5, 0); setTimeout(() => { render(); midnight(); }, m - n); })();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
